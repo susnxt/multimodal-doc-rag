@@ -2,6 +2,16 @@
 
 An end-to-end document intelligence system that extracts text and structured entities from scanned enterprise forms, invoices, and memos, indexes dense vector embeddings in cloud PostgreSQL (`pgvector`), and answers user questions with grounded citations via hybrid retrieval and PyTorch cross-encoder re-ranking.
 
+**[Live Demo App](https://your-actual-subdomain.streamlit.app)**
+
+![Multimodal Document RAG Demo](assets/demo.png)
+
+## Engineering Decisions & Trade-Offs
+
+* **Decoupled Batch Ingestion vs. Online Serving:** Heavy PaddleOCR inference and PySpark DataFrame schema validation run offline in `ingestion/spark_ingest.py`, keeping the deployed Streamlit web container lightweight and responsive for low-latency query serving.
+* **Two-Stage Hybrid Retrieval + Cross-Encoder Re-Ranking:** Combines `pgvector` cosine similarity search with PostgreSQL `ILIKE` keyword matching to capture both semantic meaning and exact invoice numbers/dates, then re-scores top candidates jointly using a PyTorch Cross-Encoder (`ms-marco-MiniLM-L-6-v2`).
+* **Strict Grounding:** Enforces filename citations (`[filename.png]`) via system instructions and surfaces raw OCR evidence chunks so users can verify every claim.
+
 ## Architecture
 
 1. **Batch OCR & Structured ETL (`ingestion/spark_ingest.py`)**
