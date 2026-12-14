@@ -2,7 +2,7 @@
 
 An end-to-end document intelligence system that extracts text and structured entities from scanned enterprise forms, invoices, and memos, indexes dense vector embeddings in cloud PostgreSQL (`pgvector`), and answers user questions with grounded citations via hybrid retrieval and PyTorch cross-encoder re-ranking.
 
-**[Live Demo App](https://your-actual-subdomain.streamlit.app)**
+**[Live Demo App](https://doklens-rag.streamlit.app/)**
 
 ![Multimodal Document RAG Demo](assets/demo.png)
 
