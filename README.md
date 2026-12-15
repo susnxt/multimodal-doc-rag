@@ -12,6 +12,17 @@ An end-to-end document intelligence system that extracts text and structured ent
 * **Two-Stage Hybrid Retrieval + Cross-Encoder Re-Ranking:** Combines `pgvector` cosine similarity search with PostgreSQL `ILIKE` keyword matching to capture both semantic meaning and exact invoice numbers/dates, then re-scores top candidates jointly using a PyTorch Cross-Encoder (`ms-marco-MiniLM-L-6-v2`).
 * **Strict Grounding:** Enforces filename citations (`[filename.png]`) via system instructions and surfaces raw OCR evidence chunks so users can verify every claim.
 
+## Evaluation & Latency Benchmarks
+
+Measured across **12 domain-specific queries** over the indexed corpus (`25` scanned documents / `87` chunks, `Top-K = 4`):
+
+| Metric | Measured Result | Notes |
+| :--- | :--- | :--- |
+| **Retrieval Hit Rate@4** | **100.0% (12/12)** | Hybrid `pgvector` cosine + SQL keyword search + Cross-Encoder |
+| **Mean Reciprocal Rank (MRR@4)** | **1.000** | Target source ranked `#1` across all 12 test queries |
+| **Retrieval + Re-Rank Latency** | **853 ms** (p50) / **1,000 ms** (p95) | BGE-small query embedding + Neon `pgvector` + `ms-marco-MiniLM-L-6-v2` |
+| **End-to-End Cited RAG Latency** | **2.06 s** (p50) / **7.13 s** (p95) | Includes retrieval, re-ranking, and grounded Groq LLM synthesis |
+
 ## Architecture
 
 1. **Batch OCR & Structured ETL (`ingestion/spark_ingest.py`)**
